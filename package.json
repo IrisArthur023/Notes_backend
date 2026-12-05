@@ -4,10 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
     "serve": "firebase emulators:start --only hosting",
     "emulators": "firebase emulators:start",
-    "test": "node --test tests/notes-app.test.js",
+    "test": "node --test tests/server.test.js",
     "test:rules": "firebase emulators:exec --only firestore \"node --test tests/firestore.rules.test.js\""
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^5.3.0"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",
