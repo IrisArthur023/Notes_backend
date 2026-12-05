@@ -1,0 +1,69 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validNote(isCreate) {
+      return request.resource.data.keys().hasOnly([
+          'title', 'body', 'font', 'size', 'bold', 'italic', 'underline',
+          'isDeleted', 'deletedAt', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'title', 'body', 'font', 'size', 'bold', 'italic', 'underline',
+          'isDeleted', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() < 200
+        && request.resource.data.body is string
+        && request.resource.data.body.size() <= 100000
+        && request.resource.data.font in ['Georgia', 'Arial', 'monospace']
+        && request.resource.data.size is int
+        && request.resource.data.size in [16, 18, 20, 24]
+        && request.resource.data.bold is bool
+        && request.resource.data.italic is bool
+        && request.resource.data.underline is bool
+        && request.resource.data.isDeleted is bool
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && (isCreate || request.resource.data.createdAt == resource.data.createdAt)
+        && (!('deletedAt' in request.resource.data)
+          || request.resource.data.deletedAt == null
+          || request.resource.data.deletedAt is timestamp);
+    }
+
+    function validDriveFile() {
+      return request.resource.data.keys().hasOnly(['fileId', 'name', 'lastOpened'])
+        && request.resource.data.keys().hasAll(['fileId', 'name', 'lastOpened'])
+        && request.resource.data.fileId is string
+        && request.resource.data.fileId.size() > 0
+        && request.resource.data.fileId.size() <= 200
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() < 1000
+        && request.resource.data.lastOpened is timestamp;
+    }
+
+    match /users/{userId}/notes/{noteId} {
+      allow read: if owns(userId);
+      allow create: if owns(userId) && validNote(true);
+      allow update: if owns(userId) && validNote(false);
+      allow delete: if owns(userId);
+    }
+
+    match /users/{userId}/driveFiles/{fileId} {
+      allow read: if owns(userId);
+      allow create, update: if owns(userId) && validDriveFile();
+      allow delete: if owns(userId);
+    }
+
+    match /users/{userId}/{document=**} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

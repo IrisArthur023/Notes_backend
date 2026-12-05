@@ -1,0 +1,16 @@
+{
+  "name": "notes-firebase-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "firebase emulators:start --only hosting",
+    "emulators": "firebase emulators:start",
+    "test": "node --test tests/notes-app.test.js",
+    "test:rules": "firebase emulators:exec --only firestore \"node --test tests/firestore.rules.test.js\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.4.0"
+  }
+}
